@@ -1,0 +1,914 @@
+a import
+<drac2>
+
+
+def search_list(query: str, item_list: list[str]) -> list[str]|None:
+    """
+    Searches for item in list.
+
+    Args:
+        query (str): The query being made
+        item_list (list): List of items
+
+    Return:
+        list[str]|None: If it finds at least one match, it returns the item(s) in a list, otherwise it returns None
+    """
+
+    # Finds at least 1 match
+    if len(item_results := [item for item in item_list if query.lower() in item.lower()]) > 0:
+        return item_results
+
+    # If it finds no matches
+    else:
+        return None
+
+
+def multiple_match_determine(search_result: list[str], input_value: str) -> str|bool:
+    """
+    Determines if there is an exact match in search results
+    
+    Args:
+        search_result (list[str]): List of search results
+        input_value (str): Input value to match
+
+    Returns:
+        str|bool: The exact match if found, otherwise False
+    """
+
+    for match in search_result:
+        if match.lower() == input_value.lower():
+            return match
+
+    return False
+
+
+def main(input_list: list[str]) -> str:
+
+    if len(input_list) < 3:
+        err("Expected three arguments (weapon, wrath weapon level, wrath weapon damage type)")
+
+    if not (ch := character()):
+        err("You must have a character selected")
+
+    weapon_damage_dict = {
+        "Club": "1d4+{weaponMod}[magical bludgeoning]",
+        "Dagger": "1d4+{weaponMod}[magical piercing]",
+        "Greatclub": "1d8+{weaponMod}[magical bludgeoning]",
+        "Handaxe": "1d6+{weaponMod}[magical slashing]",
+        "Javelin": "1d6+{weaponMod}[magical piercing]",
+        "Light Hammer": "1d4+{weaponMod}[magical bludgeoning]",
+        "Mace": "1d6+{weaponMod}[magical bludgeoning]",
+        "Quarterstaff": "1d6+{weaponMod}[magical bludgeoning]",
+        "Sickle": "1d4+{weaponMod}[magical slashing]",
+        "Spear": "1d6+{weaponMod}[magical piercing]",
+        "Crossbow, Light": "1d8+{weaponMod}[magical piercing]",
+        "Dart": "1d4+{weaponMod}[magical piercing]",
+        "Shortbow": "1d6+{weaponMod}[magical piercing]",
+        "Sling": "1d4+{weaponMod}[magical bludgeoning]",
+        "Battleaxe": "1d8+{weaponMod}[magical slashing]",
+        "Flail": "1d8+{weaponMod}[magical bludgeoning]",
+        "Glaive": "1d10+{weaponMod}[magical slashing]",
+        "Greataxe": "1d12+{weaponMod}[magical slashing]",
+        "Greatsword": "2d6+{weaponMod}[magical slashing]",
+        "Halberd": "1d10+{weaponMod}[magical slashing]",
+        "Lance": "1d12+{weaponMod}[magical piercing]",
+        "Longsword": "1d8+{weaponMod}[magical slashing]",
+        "Maul": "2d6+{weaponMod}[magical bludgeoning]",
+        "Morningstar": "1d8+{weaponMod}[magical piercing]",
+        "Pike": "1d10+{weaponMod}[magical piercing]",
+        "Rapier": "1d8+{weaponMod}[magical piercing]",
+        "Scimitar": "1d6+{weaponMod}[magical slashing]",
+        "Shortsword": "1d6+{weaponMod}[magical piercing]",
+        "Trident": "1d6+{weaponMod}[magical piercing]",
+        "War Pick": "1d8+{weaponMod}[magical piercing]",
+        "Warhammer": "1d8+{weaponMod}[magical bludgeoning]",
+        "Whip": "1d4+{weaponMod}[magical slashing]",
+        "Crossbow, Hand": "1d6+{weaponMod}[magical piercing]",
+        "Crossbow, Heavy": "1d10+{weaponMod}[magical piercing]",
+        "Crossbow, Light": "1d8+{weaponMod}[magical piercing]",
+        "Longbow": "1d8+{weaponMod}[magical piercing]",
+        "Yklwa": "1d8+{weaponMod}[magical piercing]"
+    }
+
+    strength_weapons = [
+        "Club",
+        "Greatclub",
+        "Handaxe",
+        "Javelin",
+        "Light Hammer",
+        "Mace",
+        "Quarterstaff",
+        "Sickle",
+        "Spear",
+        "Battleaxe",
+        "Flail",
+        "Glaive",
+        "Greataxe",
+        "Greatsword",
+        "Halberd",
+        "Lance",
+        "Longsword",
+        "Maul",
+        "Morningstar",
+        "Pike",
+        "Trident",
+        "War Pick",
+        "Warhammer",
+        "Yklwa"
+    ]
+
+    dexterity_weapons = [
+        "Longbow",
+        "Shortbow",
+        "Crossbow, Hand",
+        "Crossbow, Heavy",
+        "Crossbow, Light",
+    ]
+    finesse_weapons = [
+        "Dagger",
+        "Rapier",
+        "Scimitar",
+        "Shortsword",
+        "Whip"
+    ]
+    
+    l_brace = "{"
+    r_brace = "}"
+
+    if (search_result := search_list(input_list[0], weapon_damage_dict.keys())):
+
+        if len(search_result) == 1:
+            input_list[0] = search_result[0]
+
+        else:
+            if (search_result1 := multiple_match_determine(search_result, input_list[0])):
+                input_list[0] = search_result1
+
+            else:
+                search_result.insert(0, "**Multiple Matches Found:**")
+                err("\n".join(search_result))
+
+    else:
+        err(f"Weapon not found (`{input_list[0]}`)")
+
+    if (search_result := search_list(input_list[1], ["Slumbering", "Stirring", "Wakened", "Ascendant", "Uncommon", "Rare", "Very Rare", "Legendary"])):
+
+        if len(search_result) == 1:
+            input_list[1] = search_result[0]
+
+        else:
+            if (search_result1 := multiple_match_determine(search_result, input_list[1])):
+                input_list[1] = search_result1
+
+            else:
+                search_result.insert(0, "**Multiple Matches Found:**")
+                err("\n".join(search_result))   
+
+    else:
+        err(f"Rarity/wrath weapon level not found (`{input_list[1]}`)")
+
+
+    if input_list[1] in ["Uncommon", "Rare", "Very Rare", "Legendary"]:
+        rarity_to_wrath_weapon = {
+            "Uncommon": "Slumbering",
+            "Rare": "Stirring",
+            "Very Rare": "Wakened",
+            "Legendary": "Ascendant"
+        }
+
+        input_list[1] = rarity_to_wrath_weapon[input_list[1]]
+
+    if (search_result := search_list(input_list[2], ["Acid", "Lightning", "Poison", "Fire", "Cold", "Force", "Radiant", "Psychic", "Thunder", "Necrotic"])):
+
+        if len(search_result) == 1:
+            input_list[2] = search_result[0]
+
+        else:
+            search_result.insert(0, "**Multiple Matches Found:**")
+            err("\n".join(search_result))
+
+    else:
+        err(f"Damage type not found (`{input_list[2]}`)") 
+
+
+    match input_list[0]:
+
+        case c if c in strength_weapons:
+            weapon_type = "str"
+
+        case c if c in finesse_weapons:
+            weapon_type = "fin"
+
+        case _:
+            weapon_type = "dex"
+
+
+    match [weapon_type, input_list[1]]:
+
+        case ["str", "Slumbering"]:
+            return f"""
+name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Slumbering)
+automation:
+  - type: variable
+    name: weaponMod
+    value: strengthMod
+  - type: target
+    target: 1
+    effects:
+      - type: attack
+        hit:
+          - type: damage
+            damage: {weapon_damage_dict[input_list[0]]}
+            overheal: false
+        miss: []
+        attackBonus: "{l_brace}proficiencyBonus + weaponMod{r_brace}"
+  - type: target
+    target: all
+    effects:
+      - type: condition
+        condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+        onTrue:
+          - type: damage
+            damage: 5[{input_list[2].lower()}]
+            overheal: false
+        onFalse: []
+        errorBehaviour: "false"
+  - type: text
+    text: >-
+      This weapon is decorated with dragon heads, claws, wings, scales, or
+      Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+      energy of the dragon's breath weapon and deals damage of that type with
+      its special properties.
+
+
+      Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+    title: Effect
+_v: 2"""
+
+        case ["dex", "Slumbering"]:
+            return f"""
+name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Slumbering)
+automation:
+  - type: variable
+    name: weaponMod
+    value: dexterityMod
+  - type: target
+    target: 1
+    effects:
+      - type: attack
+        hit:
+          - type: damage
+            damage: {weapon_damage_dict[input_list[0]]}
+            overheal: false
+        miss: []
+        attackBonus: "{l_brace}proficiencyBonus + weaponMod{r_brace}"
+  - type: target
+    target: all
+    effects:
+      - type: condition
+        condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+        onTrue:
+          - type: damage
+            damage: 5[{input_list[2].lower()}]
+            overheal: false
+        onFalse: []
+        errorBehaviour: "false"
+  - type: text
+    text: >-
+      This weapon is decorated with dragon heads, claws, wings, scales, or
+      Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+      energy of the dragon's breath weapon and deals damage of that type with
+      its special properties.
+
+
+      Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+    title: Effect
+_v: 2"""
+
+        case ["fin", "Slumbering"]:
+            return f"""
+name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Slumbering)
+automation:
+  - type: condition
+    condition: strengthMod < dexterityMod
+    onTrue:
+      - type: variable
+        name: weaponMod
+        value: dexterityMod
+    onFalse:
+      - type: variable
+        name: weaponMod
+        value: strengthMod
+    errorBehaviour: "false"
+  - type: target
+    target: 1
+    effects:
+      - type: attack
+        hit:
+          - type: damage
+            damage: {weapon_damage_dict[input_list[0]]}
+            overheal: false
+        miss: []
+        attackBonus: "{l_brace}proficiencyBonus + weaponMod{r_brace}"
+  - type: target
+    target: all
+    effects:
+      - type: condition
+        condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+        onTrue:
+          - type: damage
+            damage: 5[{input_list[2].lower()}]
+            overheal: false
+        onFalse: []
+        errorBehaviour: "false"
+  - type: text
+    text: >-
+      This weapon is decorated with dragon heads, claws, wings, scales, or
+      Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+      energy of the dragon's breath weapon and deals damage of that type with
+      its special properties.
+
+
+      Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+    title: Effect
+_v: 2"""
+
+        case ["str", "Stirring"]:
+            return f"""
+name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Stirring)
+automation:
+  - type: variable
+    name: weaponMod
+    value: strengthMod
+  - type: target
+    target: 1
+    effects:
+      - type: attack
+        hit:
+          - type: damage
+            damage: {weapon_damage_dict[input_list[0]]} + 1 + 1d6[{input_list[2].lower()}]
+            overheal: false
+        miss: []
+        attackBonus: "{l_brace}proficiencyBonus + weaponMod + 1{r_brace}"
+  - type: target
+    target: all
+    effects:
+      - type: condition
+        condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+        onTrue:
+          - type: damage
+            damage: 5[{input_list[2].lower()}]
+            overheal: false
+        onFalse: []
+        errorBehaviour: "false"
+  - type: text
+    text: >-
+      This weapon is decorated with dragon heads, claws, wings, scales, or
+      Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+      energy of the dragon's breath weapon and deals damage of that type with
+      its special properties.
+
+
+      Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+
+      Stirring (Rare). The Stirring weapon has the Slumbering property. In addition, you gain a +1 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 1d6 damage of the type dealt by the dragon's breath weapon.
+    title: Effect
+_v: 2"""
+
+        case ["dex", "Stirring"]:
+            return f"""
+name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Stirring)
+automation:
+  - type: variable
+    name: weaponMod
+    value: dexterityMod
+  - type: target
+    target: 1
+    effects:
+      - type: attack
+        hit:
+          - type: damage
+            damage: {weapon_damage_dict[input_list[0]]} + 1 + 1d6[{input_list[2].lower()}]
+            overheal: false
+        miss: []
+        attackBonus: "{l_brace}proficiencyBonus + weaponMod + 1{r_brace}"
+  - type: target
+    target: all
+    effects:
+      - type: condition
+        condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+        onTrue:
+          - type: damage
+            damage: 5[{input_list[2].lower()}]
+            overheal: false
+        onFalse: []
+        errorBehaviour: "false"
+  - type: text
+    text: >-
+      This weapon is decorated with dragon heads, claws, wings, scales, or
+      Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+      energy of the dragon's breath weapon and deals damage of that type with
+      its special properties.
+
+
+      Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+
+      Stirring (Rare). The Stirring weapon has the Slumbering property. In addition, you gain a +1 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 1d6 damage of the type dealt by the dragon's breath weapon.
+    title: Effect
+_v: 2"""
+
+        case ["fin", "Stirring"]:
+            return f"""
+name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Stirring)
+automation:
+  - type: condition
+    condition: strengthMod < dexterityMod
+    onTrue:
+      - type: variable
+        name: weaponMod
+        value: dexterityMod
+    onFalse:
+      - type: variable
+        name: weaponMod
+        value: strengthMod
+    errorBehaviour: "false"
+  - type: target
+    target: 1
+    effects:
+      - type: attack
+        hit:
+          - type: damage
+            damage: {weapon_damage_dict[input_list[0]]} + 1 + 1d6[{input_list[2].lower()}]
+            overheal: false
+        miss: []
+        attackBonus: "{l_brace}proficiencyBonus + weaponMod + 1{r_brace}"
+  - type: target
+    target: all
+    effects:
+      - type: condition
+        condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+        onTrue:
+          - type: damage
+            damage: 5[{input_list[2].lower()}]
+            overheal: false
+        onFalse: []
+        errorBehaviour: "false"
+  - type: text
+    text: >-
+      This weapon is decorated with dragon heads, claws, wings, scales, or
+      Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+      energy of the dragon's breath weapon and deals damage of that type with
+      its special properties.
+
+
+      Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+
+      Stirring (Rare). The Stirring weapon has the Slumbering property. In addition, you gain a +1 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 1d6 damage of the type dealt by the dragon's breath weapon.
+    title: Effect
+_v: 2"""
+
+        case ["fin", "Wakened"]:
+            return f"""
+- name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Wakened)
+  automation:
+    - type: condition
+      condition: strengthMod < dexterityMod
+      onTrue:
+        - type: variable
+          name: weaponMod
+          value: dexterityMod
+      onFalse:
+        - type: variable
+          name: weaponMod
+          value: strengthMod
+      errorBehaviour: "false"
+    - type: target
+      target: 1
+      effects:
+        - type: attack
+          hit:
+            - type: damage
+              damage: {weapon_damage_dict[input_list[0]]} + 2 + 2d6[{input_list[2].lower()}]
+              overheal: false
+          miss: []
+          attackBonus: "{l_brace}proficiencyBonus + weaponMod + 2{r_brace}"
+    - type: target
+      target: all
+      effects:
+        - type: condition
+          condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+          onTrue:
+            - type: damage
+              damage: 5[{input_list[2].lower()}]
+              overheal: false
+          onFalse: []
+          errorBehaviour: "false"
+    - type: text
+      text: >-
+        This weapon is decorated with dragon heads, claws, wings, scales, or
+        Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+        energy of the dragon's breath weapon and deals damage of that type with
+        its special properties.
+
+
+        Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+        Wakened (Very Rare). The Wakened weapon has the Slumbering property. In addition, you gain a +2 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 2d6 damage of the type dealt by the dragon's breath weapon.
+
+
+      title: Effect
+  _v: 2
+- name: Dragon's Wrath Breath Weapon, {input_list[2]} (Wakened)
+  automation:
+    - type: roll
+      dice: 8d6[{input_list[2].lower()}]
+      name: damage
+    - type: target
+      target: all
+      effects:
+        - type: save
+          stat: dex
+          fail:
+            - type: damage
+              damage: "{l_brace}damage{r_brace}"
+          success:
+            - type: damage
+              damage: ({l_brace}damage{r_brace})/2
+          dc: "16"
+    - type: text
+      text: As an action, you can unleash a 30-foot cone of destructive energy from
+        the weapon. Each creature in that area must make a DC 16 Dexterity
+        saving throw, taking 8d6 damage of the type dealt by the dragon's breath
+        weapon on a failed save, or half as much damage on a successful one.
+        Once this action is used, it can't be used again until the next dawn.
+  _v: 2
+  proper: true
+  verb: uses their"""
+
+        case ["str", "Wakened"]:
+            return f"""
+- name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Wakened)
+  automation:
+    - type: variable
+      name: weaponMod
+      value: strengthMod
+    - type: target
+      target: 1
+      effects:
+        - type: attack
+          hit:
+            - type: damage
+              damage: {weapon_damage_dict[input_list[0]]} + 2 + 2d6[{input_list[2].lower()}]
+              overheal: false
+          miss: []
+          attackBonus: "{l_brace}proficiencyBonus + weaponMod + 2{r_brace}"
+    - type: target
+      target: all
+      effects:
+        - type: condition
+          condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+          onTrue:
+            - type: damage
+              damage: 5[{input_list[2].lower()}]
+              overheal: false
+          onFalse: []
+          errorBehaviour: "false"
+    - type: text
+      text: >-
+        This weapon is decorated with dragon heads, claws, wings, scales, or
+        Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+        energy of the dragon's breath weapon and deals damage of that type with
+        its special properties.
+
+
+        Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+        Wakened (Very Rare). The Wakened weapon has the Slumbering property. In addition, you gain a +2 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 2d6 damage of the type dealt by the dragon's breath weapon.
+
+
+      title: Effect
+  _v: 2
+- name: Dragon's Wrath Breath Weapon, {input_list[2]} (Wakened)
+  automation:
+    - type: roll
+      dice: 8d6[{input_list[2].lower()}]
+      name: damage
+    - type: target
+      target: all
+      effects:
+        - type: save
+          stat: dex
+          fail:
+            - type: damage
+              damage: "{l_brace}damage{r_brace}"
+          success:
+            - type: damage
+              damage: ({l_brace}damage{r_brace})/2
+          dc: "16"
+    - type: text
+      text: As an action, you can unleash a 30-foot cone of destructive energy from
+        the weapon. Each creature in that area must make a DC 16 Dexterity
+        saving throw, taking 8d6 damage of the type dealt by the dragon's breath
+        weapon on a failed save, or half as much damage on a successful one.
+        Once this action is used, it can't be used again until the next dawn.
+  _v: 2
+  proper: true
+  verb: uses their"""
+
+        case ["dex", "Wakened"]:
+            return f"""
+- name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Wakened)
+  automation:
+    - type: variable
+      name: weaponMod
+      value: dexterityMod
+    - type: target
+      target: 1
+      effects:
+        - type: attack
+          hit:
+            - type: damage
+              damage: {weapon_damage_dict[input_list[0]]} + 2 + 2d6[{input_list[2].lower()}]
+              overheal: false
+          miss: []
+          attackBonus: "{l_brace}proficiencyBonus + weaponMod + 2{r_brace}"
+    - type: target
+      target: all
+      effects:
+        - type: condition
+          condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+          onTrue:
+            - type: damage
+              damage: 5[{input_list[2].lower()}]
+              overheal: false
+          onFalse: []
+          errorBehaviour: "false"
+    - type: text
+      text: >-
+        This weapon is decorated with dragon heads, claws, wings, scales, or
+        Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+        energy of the dragon's breath weapon and deals damage of that type with
+        its special properties.
+
+
+        Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+        Wakened (Very Rare). The Wakened weapon has the Slumbering property. In addition, you gain a +2 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 2d6 damage of the type dealt by the dragon's breath weapon.
+
+
+      title: Effect
+  _v: 2
+- name: Dragon's Wrath Breath Weapon, {input_list[2]} (Wakened)
+  automation:
+    - type: roll
+      dice: 8d6[{input_list[2].lower()}]
+      name: damage
+    - type: target
+      target: all
+      effects:
+        - type: save
+          stat: dex
+          fail:
+            - type: damage
+              damage: "{l_brace}damage{r_brace}"
+          success:
+            - type: damage
+              damage: ({l_brace}damage{r_brace})/2
+          dc: "16"
+    - type: text
+      text: As an action, you can unleash a 30-foot cone of destructive energy from
+        the weapon. Each creature in that area must make a DC 16 Dexterity
+        saving throw, taking 8d6 damage of the type dealt by the dragon's breath
+        weapon on a failed save, or half as much damage on a successful one.
+        Once this action is used, it can't be used again until the next dawn.
+  _v: 2
+  proper: true
+  verb: uses their"""
+
+        case ["fin", "Ascendant"]:
+            return f"""
+- name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Ascendant)
+  automation:
+    - type: condition
+      condition: strengthMod < dexterityMod
+      onTrue:
+        - type: variable
+          name: weaponMod
+          value: dexterityMod
+      onFalse:
+        - type: variable
+          name: weaponMod
+          value: strengthMod
+      errorBehaviour: "false"
+    - type: target
+      target: 1
+      effects:
+        - type: attack
+          hit:
+            - type: damage
+              damage: {weapon_damage_dict[input_list[0]]} + 3 + 3d6[{input_list[2].lower()}]
+              overheal: false
+          miss: []
+          attackBonus: "{l_brace}proficiencyBonus + weaponMod + 3{r_brace}"
+    - type: target
+      target: all
+      effects:
+        - type: condition
+          condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+          onTrue:
+            - type: damage
+              damage: 5[{input_list[2].lower()}]
+              overheal: false
+          onFalse: []
+          errorBehaviour: "false"
+    - type: text
+      text: >-
+        This weapon is decorated with dragon heads, claws, wings, scales, or
+        Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+        energy of the dragon's breath weapon and deals damage of that type with
+        its special properties.
+
+
+        Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+        Ascendant (Legendary). The Ascendant weapon has the Slumbering property. In addition, you gain a +3 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 3d6 damage of the type dealt by the dragon's breath weapon.
+
+
+      title: Effect
+  _v: 2
+- name: Dragon's Wrath Breath Weapon, {input_list[2]} (Ascendant)
+  automation:
+    - type: roll
+      dice: 12d6[{input_list[2].lower()}]
+      name: damage
+    - type: target
+      target: all
+      effects:
+        - type: save
+          stat: dex
+          fail:
+            - type: damage
+              damage: "{l_brace}damage{r_brace}"
+          success:
+            - type: damage
+              damage: ({l_brace}damage{r_brace})/2
+          dc: "18"
+    - type: text
+      text: As an action, you can unleash a 60-foot cone of destructive energy from
+        the weapon. Each creature in that area must make a DC 18 Dexterity
+        saving throw, taking 12d6 damage of the type dealt by the dragon's breath
+        weapon on a failed save, or half as much damage on a successful one.
+        Once this action is used, it can't be used again until the next dawn.
+  _v: 2
+  proper: true
+  verb: uses their"""
+
+        case ["str", "Ascendant"]:
+            return f"""
+- name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Ascendant)
+  automation:
+    - type: variable
+      name: weaponMod
+      value: strengthMod
+    - type: target
+      target: 1
+      effects:
+        - type: attack
+          hit:
+            - type: damage
+              damage: {weapon_damage_dict[input_list[0]]} + 3 + 3d6[{input_list[2].lower()}]
+              overheal: false
+          miss: []
+          attackBonus: "{l_brace}proficiencyBonus + weaponMod + 3{r_brace}"
+    - type: target
+      target: all
+      effects:
+        - type: condition
+          condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+          onTrue:
+            - type: damage
+              damage: 5[{input_list[2].lower()}]
+              overheal: false
+          onFalse: []
+          errorBehaviour: "false"
+    - type: text
+      text: >-
+        This weapon is decorated with dragon heads, claws, wings, scales, or
+        Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+        energy of the dragon's breath weapon and deals damage of that type with
+        its special properties.
+
+
+        Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+        Ascendant (Legendary). The Ascendant weapon has the Slumbering property. In addition, you gain a +3 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 3d6 damage of the type dealt by the dragon's breath weapon.
+
+
+      title: Effect
+  _v: 2
+- name: Dragon's Wrath Breath Weapon, {input_list[2]} (Ascendant)
+  automation:
+    - type: roll
+      dice: 12d6[{input_list[2].lower()}]
+      name: damage
+    - type: target
+      target: all
+      effects:
+        - type: save
+          stat: dex
+          fail:
+            - type: damage
+              damage: "{l_brace}damage{r_brace}"
+          success:
+            - type: damage
+              damage: ({l_brace}damage{r_brace})/2
+          dc: "18"
+    - type: text
+      text: As an action, you can unleash a 60-foot cone of destructive energy from
+        the weapon. Each creature in that area must make a DC 18 Dexterity
+        saving throw, taking 12d6 damage of the type dealt by the dragon's breath
+        weapon on a failed save, or half as much damage on a successful one.
+        Once this action is used, it can't be used again until the next dawn.
+  _v: 2
+  proper: true
+  verb: uses their"""
+
+        case ["dex", "Ascendant"]:
+            return f"""
+- name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Ascendant)
+  automation:
+    - type: variable
+      name: weaponMod
+      value: dexterityMod
+    - type: target
+      target: 1
+      effects:
+        - type: attack
+          hit:
+            - type: damage
+              damage: {weapon_damage_dict[input_list[0]]} + 3 + 3d6[{input_list[2].lower()}]
+              overheal: false
+          miss: []
+          attackBonus: "{l_brace}proficiencyBonus + weaponMod + 3{r_brace}"
+    - type: target
+      target: all
+      effects:
+        - type: condition
+          condition: targetIndex != 0 and lastAttackNaturalRoll == 20
+          onTrue:
+            - type: damage
+              damage: 5[{input_list[2].lower()}]
+              overheal: false
+          onFalse: []
+          errorBehaviour: "false"
+    - type: text
+      text: >-
+        This weapon is decorated with dragon heads, claws, wings, scales, or
+        Draconic letters. When it steeps in a dragon's hoard, it absorbs the
+        energy of the dragon's breath weapon and deals damage of that type with
+        its special properties.
+
+
+        Slumbering (Uncommon). Whenever you roll a 20 on your attack roll with this weapon, each creature of your choice within 5 feet of the target takes 5 {input_list[2].lower()} damage.
+
+        Ascendant (Legendary). The Ascendant weapon has the Slumbering property. In addition, you gain a +3 bonus to attack and damage rolls made using the weapon. On a hit, the weapon deals an extra 3d6 damage of the type dealt by the dragon's breath weapon.
+
+
+      title: Effect
+  _v: 2
+- name: Dragon's Wrath Breath Weapon, {input_list[2]} (Ascendant)
+  automation:
+    - type: roll
+      dice: 12d6[{input_list[2].lower()}]
+      name: damage
+    - type: target
+      target: all
+      effects:
+        - type: save
+          stat: dex
+          fail:
+            - type: damage
+              damage: "{l_brace}damage{r_brace}"
+          success:
+            - type: damage
+              damage: ({l_brace}damage{r_brace})/2
+          dc: "18"
+    - type: text
+      text: As an action, you can unleash a 60-foot cone of destructive energy from
+        the weapon. Each creature in that area must make a DC 18 Dexterity
+        saving throw, taking 12d6 damage of the type dealt by the dragon's breath
+        weapon on a failed save, or half as much damage on a successful one.
+        Once this action is used, it can't be used again until the next dawn.
+  _v: 2
+  proper: true
+  verb: uses their"""
+
+        case _:
+            err("A fatal error has occurred, contact ShadowsStride regarding this error")
+
+
+</drac2>
+{{main(&ARGS&)}}

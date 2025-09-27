@@ -23,7 +23,7 @@ def search_list(query: str, item_list: list[str]) -> list[str]|None:
         return None
 
 
-def multiple_match_determine(search_result: list[str], input_value: str) -> str|bool:
+def multiple_match_determine(search_result: list[str], input_value: str) -> str|None:
     """
     Determines if there is an exact match in search results
     
@@ -32,24 +32,36 @@ def multiple_match_determine(search_result: list[str], input_value: str) -> str|
         input_value (str): Input value to match
 
     Returns:
-        str|bool: The exact match if found, otherwise False
+        str|None: The exact match if found, otherwise None
     """
 
     for match in search_result:
         if match.lower() == input_value.lower():
             return match
 
-    return False
+    return None
 
 
 def main(input_list: list[str]) -> str:
+    """
+    Main program function
 
+    Args:
+        input_list (list[str]): List of user inputs
+
+    Returns:
+        str: YAML string containing attack(s)
+    """
+
+    # If there are less then 3 inputs, throw error
     if len(input_list) < 3:
         err("Expected three arguments (weapon, wrath weapon level, wrath weapon damage type)")
 
+    # Insure that there is a character selected
     if not (ch := character()):
         err("You must have a character selected")
 
+    # Dictionary containing weapons and their damage types
     weapon_damage_dict = {
         "Club": "1d4+{weaponMod}[magical bludgeoning]",
         "Dagger": "1d4+{weaponMod}[magical piercing]",
@@ -85,11 +97,11 @@ def main(input_list: list[str]) -> str:
         "Whip": "1d4+{weaponMod}[magical slashing]",
         "Crossbow, Hand": "1d6+{weaponMod}[magical piercing]",
         "Crossbow, Heavy": "1d10+{weaponMod}[magical piercing]",
-        "Crossbow, Light": "1d8+{weaponMod}[magical piercing]",
         "Longbow": "1d8+{weaponMod}[magical piercing]",
         "Yklwa": "1d8+{weaponMod}[magical piercing]"
     }
 
+    # List containing strength based weapons
     strength_weapons = [
         "Club",
         "Greatclub",
@@ -117,6 +129,7 @@ def main(input_list: list[str]) -> str:
         "Yklwa"
     ]
 
+    # List containing dexterity based weapons
     dexterity_weapons = [
         "Longbow",
         "Shortbow",
@@ -124,6 +137,8 @@ def main(input_list: list[str]) -> str:
         "Crossbow, Heavy",
         "Crossbow, Light",
     ]
+
+    # list containing finesse weapons
     finesse_weapons = [
         "Dagger",
         "Rapier",
@@ -132,42 +147,58 @@ def main(input_list: list[str]) -> str:
         "Whip"
     ]
     
+    # L and R braces because we are going to be using f-strings in the YAMLs and need a way to use these braces for variables that are going to be used by Avrae's Automation
     l_brace = "{"
     r_brace = "}"
 
+    # If it finds at least one matching weapon name
     if (search_result := search_list(input_list[0], weapon_damage_dict.keys())):
 
+        # If it finds exactly one match
         if len(search_result) == 1:
             input_list[0] = search_result[0]
 
+        # If it finds more than one match
         else:
+
+            # If it finds an exact match
             if (search_result1 := multiple_match_determine(search_result, input_list[0])):
                 input_list[0] = search_result1
 
+            # If it doesn't find an exact match
             else:
                 search_result.insert(0, "**Multiple Matches Found:**")
                 err("\n".join(search_result))
 
+    # If it finds no matching weapon names
     else:
         err(f"Weapon not found (`{input_list[0]}`)")
 
+
+    # If it finds at least one matching rarity/dragon wrath weapon level
     if (search_result := search_list(input_list[1], ["Slumbering", "Stirring", "Wakened", "Ascendant", "Uncommon", "Rare", "Very Rare", "Legendary"])):
 
+        # If it finds exactly one match
         if len(search_result) == 1:
             input_list[1] = search_result[0]
 
+        # If it finds more than one match
         else:
+
+            # If it finds an exact match
             if (search_result1 := multiple_match_determine(search_result, input_list[1])):
                 input_list[1] = search_result1
 
+            # If it doesn't find an exact match
             else:
                 search_result.insert(0, "**Multiple Matches Found:**")
                 err("\n".join(search_result))   
 
+    # If it finds no matching rarity/dragon wrath weapon level
     else:
         err(f"Rarity/wrath weapon level not found (`{input_list[1]}`)")
 
-
+    # If using magic item rarity, convert to dragon wrath weapon level
     if input_list[1] in ["Uncommon", "Rare", "Very Rare", "Legendary"]:
         rarity_to_wrath_weapon = {
             "Uncommon": "Slumbering",
@@ -178,33 +209,42 @@ def main(input_list: list[str]) -> str:
 
         input_list[1] = rarity_to_wrath_weapon[input_list[1]]
 
+    # If it finds at least one matching damage type
     if (search_result := search_list(input_list[2], ["Acid", "Lightning", "Poison", "Fire", "Cold", "Force", "Radiant", "Psychic", "Thunder", "Necrotic"])):
 
+        # If it find exactly one match
         if len(search_result) == 1:
             input_list[2] = search_result[0]
 
+        # If it doesn't find an exact match
         else:
             search_result.insert(0, "**Multiple Matches Found:**")
             err("\n".join(search_result))
 
+    # If it finds no matching damage types
     else:
         err(f"Damage type not found (`{input_list[2]}`)") 
 
 
+    # Match weapon name
     match input_list[0]:
 
+        # If a strength weapon
         case c if c in strength_weapons:
             weapon_type = "str"
 
+        # If a finesse weapons
         case c if c in finesse_weapons:
             weapon_type = "fin"
 
+        # If a dex weapon
         case _:
             weapon_type = "dex"
 
-
+    # Match weapon type, dragon wrath weapon level
     match [weapon_type, input_list[1]]:
 
+        # If strength weapon and slumbering
         case ["str", "Slumbering"]:
             return f"""
 name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Slumbering)
@@ -245,6 +285,7 @@ automation:
     title: Effect
 _v: 2"""
 
+        # If dexterity weapon and slumbering
         case ["dex", "Slumbering"]:
             return f"""
 name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Slumbering)
@@ -285,6 +326,7 @@ automation:
     title: Effect
 _v: 2"""
 
+        # If finesse weapon and slumbering
         case ["fin", "Slumbering"]:
             return f"""
 name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Slumbering)
@@ -333,6 +375,7 @@ automation:
     title: Effect
 _v: 2"""
 
+        # If strength weapon and stirring
         case ["str", "Stirring"]:
             return f"""
 name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Stirring)
@@ -376,6 +419,7 @@ automation:
     title: Effect
 _v: 2"""
 
+        # If dexterity weapon and stirring
         case ["dex", "Stirring"]:
             return f"""
 name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Stirring)
@@ -419,6 +463,7 @@ automation:
     title: Effect
 _v: 2"""
 
+        # If finesse weapon and stirring
         case ["fin", "Stirring"]:
             return f"""
 name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Stirring)
@@ -470,6 +515,7 @@ automation:
     title: Effect
 _v: 2"""
 
+        # If finesse weapon and wakened
         case ["fin", "Wakened"]:
             return f"""
 - name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Wakened)
@@ -548,6 +594,7 @@ _v: 2"""
   proper: true
   verb: uses their"""
 
+        # If strength weapon and wakened
         case ["str", "Wakened"]:
             return f"""
 - name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Wakened)
@@ -618,6 +665,7 @@ _v: 2"""
   proper: true
   verb: uses their"""
 
+        # If dexterity and wakened
         case ["dex", "Wakened"]:
             return f"""
 - name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Wakened)
@@ -688,6 +736,7 @@ _v: 2"""
   proper: true
   verb: uses their"""
 
+        # If finesse and ascendant
         case ["fin", "Ascendant"]:
             return f"""
 - name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Ascendant)
@@ -766,6 +815,7 @@ _v: 2"""
   proper: true
   verb: uses their"""
 
+        # If strength weapon and ascendant
         case ["str", "Ascendant"]:
             return f"""
 - name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Ascendant)
@@ -836,6 +886,7 @@ _v: 2"""
   proper: true
   verb: uses their"""
 
+        # If dexterity and ascendant
         case ["dex", "Ascendant"]:
             return f"""
 - name: Dragon's Wrath {input_list[0]}, {input_list[2]} (Ascendant)
@@ -906,6 +957,7 @@ _v: 2"""
   proper: true
   verb: uses their"""
 
+        # If for whatever reason it breaks, it throws a known error for me to come back to this
         case _:
             err("A fatal error has occurred, contact ShadowsStride regarding this error")
 
